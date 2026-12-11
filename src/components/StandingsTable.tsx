@@ -58,7 +58,7 @@ export default function StandingsTable({
               </span>
             </div>
 
-            <dl className="mt-2 grid grid-cols-4 gap-2 border-t border-gray-100 pt-2 text-center dark:border-gray-700">
+            <dl className={`mt-2 grid ${mvpCounts ? "grid-cols-4" : "grid-cols-3"} gap-2 border-t border-gray-100 pt-2 text-center dark:border-gray-700`}>
               <div>
                 <dt className="text-[11px] uppercase text-gray-400">Fechas</dt>
                 <dd className="text-sm font-semibold text-gray-700 dark:text-gray-200">
@@ -71,12 +71,14 @@ export default function StandingsTable({
                   {r.matches_won}-{r.matches_lost}
                 </dd>
               </div>
-              <div>
-                <dt className="text-[11px] uppercase text-gray-400">{mvpCounts ? "MVP" : "Prom."}</dt>
-                <dd className="text-sm font-semibold text-gray-700 dark:text-gray-200">
-                  {mvpCounts ? (mvpCounts.get(r.player_id) ?? 0) : num(r.average_points)}
-                </dd>
-              </div>
+              {mvpCounts && (
+                <div>
+                  <dt className="text-[11px] uppercase text-gray-400">MVP</dt>
+                  <dd className="text-sm font-semibold text-gray-700 dark:text-gray-200">
+                    {mvpCounts.get(r.player_id) ?? 0}
+                  </dd>
+                </div>
+              )}
               <div>
                 <dt className="text-[11px] uppercase text-gray-400">% Vic.</dt>
                 <dd className="text-sm font-semibold text-gray-700 dark:text-gray-200">
@@ -101,7 +103,7 @@ export default function StandingsTable({
                 <th className="px-3 py-3 text-right">Perd.</th>
                 <th className="px-3 py-3 text-right">Part.</th>
                 <th className="px-3 py-3 text-right">Puntos</th>
-                <th className="px-3 py-3 text-right">{mvpCounts ? "MVP" : "Prom."}</th>
+                {mvpCounts && <th className="px-3 py-3 text-right">MVP</th>}
                 <th className="px-3 py-3 text-right">% Vic.</th>
                 <th className="px-3 py-3 text-right">% Asist.</th>
               </tr>
@@ -122,7 +124,7 @@ export default function StandingsTable({
                   <td className="px-3 py-2.5 text-right font-bold text-brand-500 dark:text-brand-300">
                     {num(r.total_points)}
                   </td>
-                  <td className="px-3 py-2.5 text-right">{mvpCounts ? (mvpCounts.get(r.player_id) ?? 0) : num(r.average_points)}</td>
+                  {mvpCounts && <td className="px-3 py-2.5 text-right">{mvpCounts.get(r.player_id) ?? 0}</td>}
                   <td className="px-3 py-2.5 text-right">{pct(r.win_percentage)}</td>
                   <td className="px-3 py-2.5 text-right">{pct(r.attendance_percentage)}</td>
                 </tr>

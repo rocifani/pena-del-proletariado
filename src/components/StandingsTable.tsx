@@ -22,7 +22,13 @@ function PositionBadge({ position }: { position: number }) {
  * Tabla general del torneo.
  * En mobile se muestra como lista de tarjetas; desde sm, como tabla.
  */
-export default function StandingsTable({ rows }: { rows: Standing[] }) {
+export default function StandingsTable({
+  rows,
+  mvpCounts,
+}: {
+  rows: Standing[];
+  mvpCounts?: ReadonlyMap<string, number>;
+}) {
   if (rows.length === 0) {
     return (
       <div className="card px-6 py-8 text-center text-sm text-gray-500 dark:text-gray-400">
@@ -66,9 +72,9 @@ export default function StandingsTable({ rows }: { rows: Standing[] }) {
                 </dd>
               </div>
               <div>
-                <dt className="text-[11px] uppercase text-gray-400">Prom.</dt>
+                <dt className="text-[11px] uppercase text-gray-400">{mvpCounts ? "MVP" : "Prom."}</dt>
                 <dd className="text-sm font-semibold text-gray-700 dark:text-gray-200">
-                  {num(r.average_points)}
+                  {mvpCounts ? (mvpCounts.get(r.player_id) ?? 0) : num(r.average_points)}
                 </dd>
               </div>
               <div>
@@ -95,7 +101,7 @@ export default function StandingsTable({ rows }: { rows: Standing[] }) {
                 <th className="px-3 py-3 text-right">Perd.</th>
                 <th className="px-3 py-3 text-right">Part.</th>
                 <th className="px-3 py-3 text-right">Puntos</th>
-                <th className="px-3 py-3 text-right">Prom.</th>
+                <th className="px-3 py-3 text-right">{mvpCounts ? "MVP" : "Prom."}</th>
                 <th className="px-3 py-3 text-right">% Vic.</th>
                 <th className="px-3 py-3 text-right">% Asist.</th>
               </tr>
@@ -116,7 +122,7 @@ export default function StandingsTable({ rows }: { rows: Standing[] }) {
                   <td className="px-3 py-2.5 text-right font-bold text-brand-500 dark:text-brand-300">
                     {num(r.total_points)}
                   </td>
-                  <td className="px-3 py-2.5 text-right">{num(r.average_points)}</td>
+                  <td className="px-3 py-2.5 text-right">{mvpCounts ? (mvpCounts.get(r.player_id) ?? 0) : num(r.average_points)}</td>
                   <td className="px-3 py-2.5 text-right">{pct(r.win_percentage)}</td>
                   <td className="px-3 py-2.5 text-right">{pct(r.attendance_percentage)}</td>
                 </tr>

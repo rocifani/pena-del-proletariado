@@ -5,6 +5,7 @@ import StandingsTable from "@/components/StandingsTable";
 import { TournamentStatusBadge } from "@/components/TournamentStatusBadge";
 import { createSupabaseServerReadOnly } from "@/lib/supabase/server-readonly";
 import type { MatchdayResultWithPoints, Standing, Tournament } from "@/lib/types";
+import { getMatchdayMvps } from "@/lib/matchday-mvps";
 import { fecha, num, pct } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -94,6 +95,15 @@ export default async function TorneoPublicoPage({
     (acc, filas) => acc + Math.max(...filas.map((r) => r.total_matches)),
     0
   );
+  const mvpsPorFecha = new Map(
+    [...porFecha].map(([numero, filas]) => [numero, getMatchdayMvps(filas)])
+  );
+  const mvpCounts = new Map<string, number>();
+  for (const mvps of mvpsPorFecha.values()) {
+    for (const { player_id } of mvps) {
+      mvpCounts.set(player_id, (mvpCounts.get(player_id) ?? 0) + 1);
+    }
+  }
   const lider = standings[0] ?? null;
 
   return (
@@ -169,7 +179,7 @@ export default async function TorneoPublicoPage({
         <h2 className="mb-3 text-lg font-bold text-gray-900 dark:text-gray-100">
           {torneo.status === "finished" ? "Tabla final" : "Tabla general"}
         </h2>
-        <StandingsTable rows={standings} />
+        <StandingsTable rows={standings} mvpCounts={mvpCounts} />
       </section>
 
       {/* Fechas */}
@@ -204,8 +214,10 @@ export default async function TorneoPublicoPage({
                       )}
                     </span>
 
-                    <span className="flex shrink-0 items-center gap-2">
-                      <Badge tone="brand">{filas[0]?.player_name}</Badge>
+                    <span className="flex min-w-0 flex-wrap items-center justify-end gap-2">
+                      {mvpsPorFecha.get(numero)?.map((mvp) => (
+                        <Badge key={mvp.player_id} tone="brand">MVP · {mvp.player_name}</Badge>
+                      ))}
                       <svg
                         className="h-4 w-4 text-gray-400 transition-transform group-open:rotate-180"
                         fill="none"
@@ -244,8 +256,8 @@ export default async function TorneoPublicoPage({
 
         {porFecha.size > 0 && (
           <p className="mt-3 text-xs text-gray-500 dark:text-gray-400">
-            Tocá una fecha para ver el detalle. La etiqueta muestra quién hizo más puntos ese
-            día.
+            Tocá una fecha para ver el detalle. La etiqueta MVP distingue a quienes hicieron
+            más puntos ese día.
           </p>
         )}
       </section>
